@@ -72,22 +72,13 @@ def blink_detection(x, y, time, missing=0.0, minlen=10):
 	my = numpy.array(y==missing, dtype=int)
 	miss = numpy.array((mx+my) == 2, dtype=int)
 	
-	# check where the starts and ends are (+1 to counteract shift to left)
-	diff = numpy.diff(miss)
-	starts = numpy.where(diff==1)[0] + 1
-	ends = numpy.where(diff==-1)[0] + 1
+	# Include a blink that is already in progress at the first sample.
+	diff = numpy.diff(numpy.concatenate(([0], miss)))
+	starts = numpy.where(diff==1)[0]
+	ends = numpy.where(diff==-1)[0]
 	
-	# compile blink starts and ends
-	for i in range(len(starts)):
-		# get starting index
-		s = starts[i]
-		# get ending index
-		if i < len(ends):
-			e = ends[i]
-		elif len(ends) > 0:
-			e = ends[-1]
-		else:
-			e = -1
+	# A blink without a subsequent valid sample has no recorded end.
+	for s, e in zip(starts, ends):
 		# append only if the duration in samples is equal to or greater than
 		# the minimal duration
 		if e-s >= minlen:
