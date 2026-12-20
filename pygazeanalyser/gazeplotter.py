@@ -194,15 +194,15 @@ def draw_heatmap(fixations, dispsize, imagefile=None, durationweight=True, alpha
 	gsdwh = gwh/6
 	gaus = gaussian(gwh,gsdwh)
 	# matrix of zeroes
-	strt = gwh/2
+	strt = gwh//2
 	heatmapsize = dispsize[1] + 2*strt, dispsize[0] + 2*strt
 	heatmap = numpy.zeros(heatmapsize, dtype=float)
 	# create heatmap
 	for i in range(0,len(fix['dur'])):
 		# get x and y coordinates
 		#x and y - indexes of heatmap array. must be integers
-		x = strt + int(fix['x'][i]) - int(gwh/2)
-		y = strt + int(fix['y'][i]) - int(gwh/2)
+		x = int(fix['x'][i])
+		y = int(fix['y'][i])
 		# correct Gaussian size if either coordinate falls outside of
 		# display boundaries
 		if (not 0 < x < dispsize[0]) or (not 0 < y < dispsize[1]):
@@ -230,7 +230,7 @@ def draw_heatmap(fixations, dispsize, imagefile=None, durationweight=True, alpha
 	heatmap = heatmap[strt:dispsize[1]+strt,strt:dispsize[0]+strt]
 	# remove zeros
 	lowbound = numpy.mean(heatmap[heatmap>0])
-	heatmap[heatmap<lowbound] = numpy.NaN
+	heatmap[heatmap<lowbound] = numpy.nan
 	# draw heatmap on top of image
 	ax.imshow(heatmap, cmap='jet', alpha=alpha)
 
@@ -381,8 +381,7 @@ def draw_display(dispsize, imagefile=None):
 	"""
 	
 	# construct screen (black background)
-	_, ext = os.path.splitext(imagefile)
-	ext = ext.lower()
+	ext = os.path.splitext(imagefile)[1].lower() if imagefile is not None else ''
 	data_type = 'float32' if ext == '.png' else 'uint8'
 	screen = numpy.zeros((dispsize[1],dispsize[0],3), dtype=data_type)
 	# if an image location has been passed, draw the image
@@ -400,8 +399,8 @@ def draw_display(dispsize, imagefile=None):
 		# width and height of the image
 		w, h = len(img[0]), len(img)
 		# x and y position of the image on the display
-		x = dispsize[0]/2 - w/2
-		y = dispsize[1]/2 - h/2
+		x = dispsize[0]//2 - w//2
+		y = dispsize[1]//2 - h//2
 		# draw the image on the screen
 		screen[y:y+h,x:x+w,:] += img
 	# dots per inch
